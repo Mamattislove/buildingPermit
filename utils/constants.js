@@ -6,6 +6,7 @@ export const USER_ROLES = {
     EVALUATOR: "evaluator",
     ASSESSOR: "assessor",
     CASHIER: "cashier",
+    INSPECTOR: "inspector",
 };
 
 export const ROLE_LABELS = {
@@ -15,6 +16,7 @@ export const ROLE_LABELS = {
     evaluator: "Evaluator",
     assessor: "Assessor",
     cashier: "Cashier",
+    inspector: "Inspector",
 };
 
 // BuildingPermit.status - in workflow order
@@ -159,5 +161,63 @@ export const FEE_PRESETS = [
     "Excavation / Ground Preparation Fee",
     "Demolition Permit Fee",
     "Construction Logbook",
+    "Certification Fee",
+];
+
+// ---- Inspections & certificates (CFEI, Annual Inspection) -------------------
+
+// `prefix` is used for the certificate number given on approval, e.g. CFEI-2026-00001.
+export const CERTIFICATE_TYPES = {
+    cfei: {
+        label: "Certificate of Final Electrical Inspection",
+        short: "CFEI",
+        prefix: "CFEI",
+    },
+    annual: {
+        label: "Certificate of Annual Inspection",
+        short: "Annual Inspection",
+        prefix: "CAI",
+    },
+};
+
+// Certificate.status - in workflow order
+export const CERT_STATUS = {
+    FOR_INSPECTION: "for_inspection",
+    FOR_CORRECTION: "for_correction",
+    FOR_ASSESSMENT: "for_assessment",
+    FOR_PAYMENT: "for_payment",
+    FOR_APPROVAL: "for_approval",
+    ISSUED: "issued",
+    RELEASED: "released",
+    DISAPPROVED: "disapproved",
+    CANCELLED: "cancelled",
+};
+
+export const CERT_STATUS_LABELS = {
+    for_inspection: "For Inspection",
+    for_correction: "For Correction",
+    for_assessment: "For Assessment",
+    for_payment: "For Payment",
+    for_approval: "For Approval",
+    issued: "Issued",
+    released: "Released",
+    disapproved: "Disapproved",
+    cancelled: "Cancelled",
+};
+
+export const INSPECTION_RESULT = {
+    PASSED: "passed",
+    FAILED: "failed",
+};
+
+export const CERT_FEE_PRESETS = [
+    "Inspection Fee",
+    "Electrical Inspection Fee",
+    "Annual Inspection Fee - Architectural",
+    "Annual Inspection Fee - Civil / Structural",
+    "Annual Inspection Fee - Electrical",
+    "Annual Inspection Fee - Mechanical",
+    "Annual Inspection Fee - Sanitary / Plumbing",
+    "Annual Inspection Fee - Electronics",
     "Certification Fee",
 ];

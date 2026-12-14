@@ -41,3 +41,9 @@ export const allowedActions = (workflow, permit, user) =>
         .map(([key, a]) => ({ key, ...a }));
 
 export const hasRole = (user, ...roles) => user.role === "admin" || roles.includes(user.role);
+
+// "Lot 1, Blk 2, Rizal St., Brgy. Poblacion, City, Province"
+export const locationText = ({ lotNo, blkNo, street, barangay, city, province }) =>
+    [lotNo && `Lot ${lotNo}`, blkNo && `Blk ${blkNo}`, street, barangay && `Brgy. ${barangay}`, city, province]
+        .filter(Boolean)
+        .join(", ");

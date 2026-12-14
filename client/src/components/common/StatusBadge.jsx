@@ -9,6 +9,12 @@ const COLORS = {
     released: "bg-emerald-600 text-white",
     disapproved: "bg-red-100 text-red-700",
     cancelled: "bg-zinc-200 text-zinc-600",
+    // certificate statuses
+    for_inspection: "bg-blue-100 text-blue-700",
+    for_correction: "bg-amber-100 text-amber-800",
+    // inspection results
+    passed: "bg-green-100 text-green-700",
+    failed: "bg-red-100 text-red-700",
     // evaluation / requirement statuses
     pending: "bg-slate-100 text-slate-600",
     submitted: "bg-green-100 text-green-700",

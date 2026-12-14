@@ -43,6 +43,10 @@ const router = createBrowserRouter([
             { path: "permits/new", lazy: page(() => import("./pages/NewPermit")) },
             { path: "permits/:id", lazy: page(() => import("./pages/PermitDetails")) },
             { path: "permits/:id/edit", lazy: page(() => import("./pages/EditPermit")) },
+            { path: "certificates", lazy: page(() => import("./pages/Certificates")) },
+            { path: "certificates/new", lazy: page(() => import("./pages/NewCertificate")) },
+            { path: "certificates/:id", lazy: page(() => import("./pages/CertificateDetails")) },
+            { path: "certificates/:id/edit", lazy: page(() => import("./pages/EditCertificate")) },
             { path: "users", lazy: page(() => import("./pages/Users")) },
         ],
     },
@@ -50,6 +54,12 @@ const router = createBrowserRouter([
         // Printable forms, outside the dashboard layout
         path: "/print/:kind/:id",
         lazy: page(() => import("./pages/PrintPermit")),
+        errorElement: <ErrorPage />,
+    },
+    {
+        // Printable CFEI / Annual Inspection certificate and order of payment
+        path: "/print-certificate/:kind/:id",
+        lazy: page(() => import("./pages/PrintCertificate")),
         errorElement: <ErrorPage />,
     },
 ]);

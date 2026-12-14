@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { feeSchema, historySchema, paymentSchema } from "./sharedSchemas.js";
 import {
     APPLICATION_TYPES,
     DISCIPLINES,
@@ -48,26 +49,6 @@ const professionalSchema = new mongoose.Schema(
         name: String,
         prcNo: String,
         ptrNo: String,
-    },
-    { _id: false },
-);
-
-const feeSchema = new mongoose.Schema(
-    {
-        description: { type: String, required: true },
-        amount: { type: Number, required: true, min: 0 },
-    },
-    { _id: false },
-);
-
-const historySchema = new mongoose.Schema(
-    {
-        action: String,
-        status: String,
-        remarks: String,
-        byName: String,
-        by: { type: ObjectId, ref: "User" },
-        at: { type: Date, default: Date.now },
     },
     { _id: false },
 );
@@ -139,12 +120,7 @@ const buildingPermitSchema = new mongoose.Schema(
         assessedBy: String,
         assessedAt: Date,
 
-        payment: {
-            orNumber: String,
-            amount: Number,
-            datePaid: Date,
-            receivedBy: String,
-        },
+        payment: paymentSchema,
 
         dateIssued: Date,
         approvedBy: String,

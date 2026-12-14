@@ -1,12 +1,17 @@
 import { StatusCodes } from "http-status-codes";
 import BuildingPermit from "../models/BuildingPermit.js";
-import User from "../models/User.js";
 import { nextNumber } from "../models/Counter.js";
+import { BadRequestError, NotFoundError } from "../errors/customErrors.js";
 import {
-    BadRequestError,
-    NotFoundError,
-    UnauthorizedError,
-} from "../errors/customErrors.js";
+    actorOf,
+    applyPayment,
+    assignNumberAfterSave,
+    checkPayment,
+    createActionRunner,
+    describeWorkflow,
+    log,
+} from "../utils/workflow.js";
+import { CERTIFICATE_OPTIONS } from "./certificateController.js";
 import {
     APPLICATION_TYPES,
     DISCIPLINES,
@@ -27,15 +32,6 @@ const S = PERMIT_STATUS;
 const R = USER_ROLES;
 
 const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
-const actorOf = async (req) => {
-    const user = await User.findById(req.user.userId);
-    return { by: req.user.userId, byName: user?.fullName || user?.username };
-};
-
-const log = (permit, actor, action, remarks) => {
-    permit.history.push({ ...actor, action, status: permit.status, remarks });
-};
 
 // Only the fields of the application form, never workflow fields.
 const pickApplication = (body) => {
@@ -60,6 +56,7 @@ export const getOptions = (req, res) => {
         disciplines: DISCIPLINES,
         feePresets: FEE_PRESETS,
         workflow: WORKFLOW,
+        certificate: CERTIFICATE_OPTIONS,
     });
 };
 
@@ -267,35 +264,8 @@ const ACTIONS = {
         from: [S.FOR_PAYMENT],
         to: S.FOR_APPROVAL,
         roles: [R.CASHIER],
-        check: async (p, body) => {
-            const orNumber = typeof body.orNumber === "string" ? body.orNumber.trim() : "";
-            if (!orNumber) throw new BadRequestError("O.R. number is required");
-
-            const amount = Number(body.amount);
-            if (body.amount === undefined || body.amount === "" || !Number.isFinite(amount))
-                throw new BadRequestError("amount paid must be a number");
-            if (amount < p.totalFees)
-                throw new BadRequestError(`amount paid is less than total fees (${p.totalFees.toFixed(2)})`);
-
-            if (body.datePaid) {
-                const datePaid = new Date(body.datePaid);
-                if (Number.isNaN(datePaid.getTime())) throw new BadRequestError("date paid is not a valid date");
-                // A plain yyyy-mm-dd is read as UTC midnight; allow a day so
-                // "today" is never rejected because of the time zone.
-                if (datePaid.getTime() > Date.now() + 24 * 60 * 60 * 1000) throw new BadRequestError("date paid cannot be in the future");
-            }
-
-            const used = await BuildingPermit.exists({ "payment.orNumber": orNumber, _id: { $ne: p._id } });
-            if (used) throw new BadRequestError(`O.R. No. ${orNumber} is already recorded on another application`);
-        },
-        apply: (p, body, actor) => {
-            p.payment = {
-                orNumber: body.orNumber.trim(),
-                amount: Number(body.amount),
-                datePaid: body.datePaid ? new Date(body.datePaid) : new Date(),
-                receivedBy: actor.byName,
-            };
-        },
+        check: checkPayment,
+        apply: applyPayment,
         remarks: (p) => `O.R. No. ${p.payment.orNumber}`,
     },
     approve: {
@@ -307,22 +277,8 @@ const ACTIONS = {
             p.dateIssued = new Date();
             p.approvedBy = actor.byName;
         },
-        // The permit number is taken only after this request has won the save,
-        // so a double click or two approvers at once can't skip a BP number.
-        afterSave: async (p) => {
-            const permitNo = await nextNumber("BP");
-            const lastEntry = p.history.length - 1;
-            await BuildingPermit.updateOne(
-                { _id: p._id, permitNo: { $exists: false } },
-                {
-                    $set: { permitNo, [`history.${lastEntry}.remarks`]: `Permit No. ${permitNo}` },
-                    $inc: { __v: 1 },
-                },
-            );
-            p.permitNo = permitNo;
-            p.history[lastEntry].remarks = `Permit No. ${permitNo}`;
-            p.__v += 1;
-        },
+        afterSave: (p) =>
+            assignNumberAfterSave(p, { field: "permitNo", prefix: "BP", remark: (no) => `Permit No. ${no}` }),
     },
     release: {
         label: "Permit released",
@@ -355,41 +311,9 @@ const ACTIONS = {
 };
 
 // Lets the client show only the buttons this user may press.
-const WORKFLOW = Object.fromEntries(
-    Object.entries(ACTIONS).map(([key, { label, from, roles, remarksRequired }]) => [
-        key,
-        { label, from, roles: [R.ADMIN, ...roles], remarksRequired: !!remarksRequired },
-    ]),
-);
+const WORKFLOW = describeWorkflow(ACTIONS);
 
-export const runAction = async (req, res) => {
-    const { permit } = req;
-    const action = ACTIONS[req.params.action];
-    if (!action) throw new BadRequestError(`unknown action ${req.params.action}`);
-
-    if (!WORKFLOW[req.params.action].roles.includes(req.user.role)) {
-        throw new UnauthorizedError("your role cannot perform this action");
-    }
-    if (!action.from.includes(permit.status)) {
-        throw new BadRequestError(
-            `"${action.label}" is not allowed while application is ${STATUS_LABELS[permit.status].toLowerCase()}`,
-        );
-    }
-    const remarks = req.body.remarks?.trim();
-    if (action.remarksRequired && !remarks) throw new BadRequestError("remarks are required");
-
-    const actor = await actorOf(req);
-    await action.check?.(permit, req.body);
-    await action.apply?.(permit, req.body, actor);
-    permit.status = action.to;
-    log(permit, actor, action.label, remarks || action.remarks?.(permit));
-    // optimisticConcurrency: if someone else changed this application since it
-    // was loaded, this throws and nothing below runs.
-    await permit.save();
-    await action.afterSave?.(permit);
-
-    res.status(StatusCodes.OK).json({ permit });
-};
+export const runAction = createActionRunner({ actions: ACTIONS, statusLabels: STATUS_LABELS, docKey: "permit" });
 
 // ---- Public tracking --------------------------------------------------------
 

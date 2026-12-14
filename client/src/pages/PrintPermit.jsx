@@ -2,7 +2,8 @@
 // from the permit page: /print/permit/:id and /print/payment/:id
 import { redirect, useLoaderData, useParams } from "react-router-dom";
 import customFetch from "../../utils/customFetch";
-import { formatDate, formatPeso } from "../../utils/format";
+import { formatDate, formatPeso, locationText } from "../../utils/format";
+import { Header, Line, PrintPage, Signature } from "../components/print/PrintParts";
 
 export const loader = async ({ params }) => {
     try {
@@ -15,35 +16,6 @@ export const loader = async ({ params }) => {
         return redirect("/login");
     }
 };
-
-const Line = ({ label, value, className = "" }) => (
-    <div className={`flex items-end gap-2 ${className}`}>
-        <span className="shrink-0 text-[11px] uppercase text-slate-600">{label}</span>
-        <span className="min-h-5 flex-1 border-b border-slate-800 px-1 text-sm font-medium">{value}</span>
-    </div>
-);
-
-const Header = ({ office, title }) => (
-    <div className="text-center">
-        <div className="text-xs">Republic of the Philippines</div>
-        <div className="text-sm font-semibold uppercase">{office.lgu}</div>
-        <div className="text-xs">{office.province}</div>
-        <div className="mt-1 text-base font-bold uppercase tracking-wide">{office.name}</div>
-        <div className="mt-4 text-2xl font-bold uppercase tracking-[0.2em]">{title}</div>
-    </div>
-);
-
-const Signature = ({ name, position }) => (
-    <div className="w-64 text-center">
-        <div className="border-b border-slate-800 pb-0.5 text-sm font-bold uppercase">{name}</div>
-        <div className="text-xs">{position}</div>
-    </div>
-);
-
-const locationText = ({ lotNo, blkNo, street, barangay, city, province }) =>
-    [lotNo && `Lot ${lotNo}`, blkNo && `Blk ${blkNo}`, street, barangay && `Brgy. ${barangay}`, city, province]
-        .filter(Boolean)
-        .join(", ");
 
 const BuildingPermitSheet = ({ permit, options }) => {
     const { project } = permit;
@@ -165,24 +137,13 @@ const PrintPermit = () => {
     const { kind } = useParams();
 
     return (
-        <div className="min-h-screen bg-slate-200 py-6 print:bg-white print:py-0">
-            <style>{"@page { size: A4; margin: 15mm; }"}</style>
-            <div className="mx-auto mb-4 flex w-[210mm] max-w-full justify-end gap-2 print:hidden">
-                <button
-                    onClick={() => window.print()}
-                    className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700"
-                >
-                    Print
-                </button>
-            </div>
-            <div className="mx-auto w-[210mm] max-w-full bg-white p-[15mm] text-slate-900 shadow print:w-auto print:p-0 print:shadow-none">
-                {kind === "permit" ? (
-                    <BuildingPermitSheet permit={permit} options={options} />
-                ) : (
-                    <OrderOfPaymentSheet permit={permit} options={options} />
-                )}
-            </div>
-        </div>
+        <PrintPage>
+            {kind === "permit" ? (
+                <BuildingPermitSheet permit={permit} options={options} />
+            ) : (
+                <OrderOfPaymentSheet permit={permit} options={options} />
+            )}
+        </PrintPage>
     );
 };
 

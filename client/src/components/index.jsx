@@ -10,3 +10,5 @@ export { default as RequirementsCard } from "./permit/RequirementsCard";
 export { default as EvaluationsCard } from "./permit/EvaluationsCard";
 export { default as FeesCard } from "./permit/FeesCard";
 export { default as HistoryCard } from "./permit/HistoryCard";
+export { default as CertificateForm } from "./certificate/CertificateForm";
+export { default as InspectionsCard } from "./certificate/InspectionsCard";

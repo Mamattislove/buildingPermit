@@ -75,7 +75,27 @@ Each application moves through these stages. Every step is recorded in the routi
 The Building Official can **Disapprove** or **Cancel** with remarks. Admin can do every action.
 Applicants check status at `/track` with their application number (`APP-YYYY-#####`) and the owner's last name.
 
+## Inspections & certificates (CFEI, Annual Inspection)
+
+Under **Inspections & Certificates** in the sidebar. Both certificate types follow the same steps:
+
+| Stage | Who acts | Action to move on |
+| --- | --- | --- |
+| For Inspection | Inspector | **Inspection Passed** (findings optional) or **Inspection Failed** (findings required) |
+| For Correction | Receiving | When the owner has fixed the findings: **Request Re-inspection** |
+| For Assessment | Assessor | Enter fee lines, then **Issue Order of Payment** (printable) |
+| For Payment | Cashier | **Record Payment** (O.R. no. must not be used on any permit or certificate) |
+| For Approval | Building Official | **Approve & Issue Certificate** - assigns `CFEI-YYYY-#####` or `CAI-YYYY-#####` (printable) |
+| Issued | Receiving | **Release Certificate** to the owner / representative |
+
+- Receiving files a request (`INSP-YYYY-#####`). Typing an issued building permit no. and clicking **Fill from permit** copies the owner, location and building details.
+- A permit number that isn't in the system (older permits) is kept as text.
+- Every site visit is kept, so a failed inspection and the later pass both stay on record.
+- A Certificate of Annual Inspection is valid for one year from the date issued.
+- The **Inspector** role records site inspections only; Evaluators keep doing plan review.
+
 Edit lists (requirements, fee presets, occupancy groups, disciplines) in `utils/constants.js`.
+Certificate types, their number prefixes and fee presets are under `CERTIFICATE_TYPES` and `CERT_FEE_PRESETS` in the same file.
 Office name / LGU printed on forms come from `OFFICE_*` in `.env`.
 
 ## API
@@ -95,6 +115,11 @@ Office name / LGU printed on forms come from `OFFICE_*` in `.env`.
 | PATCH | `/api/v1/permits/:permitId/evaluations/:discipline` | evaluator, building official |
 | PUT | `/api/v1/permits/:permitId/fees` | assessor |
 | POST | `/api/v1/permits/:permitId/actions/:action` | depends on action (see table above) |
+| GET | `/api/v1/certificates`, `/api/v1/certificates/stats` | logged in (filter with `type`, `status`, `search`) |
+| POST | `/api/v1/certificates` | receiving |
+| GET, PATCH, DELETE | `/api/v1/certificates/:certificateId` | logged in / receiving / admin |
+| PUT | `/api/v1/certificates/:certificateId/fees` | assessor |
+| POST | `/api/v1/certificates/:certificateId/actions/:action` | depends on action (see table above) |
 | GET | `/api/v1/track/:applicationNo?lastName=` | public (rate limited; owner's last name must match) |
 
 `node scripts/clearPermits.js --yes` deletes all applications (to clear test data before going live).

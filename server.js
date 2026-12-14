@@ -17,6 +17,7 @@ import authRouter from "./routers/authRouter.js";
 import userRouter from "./routers/userRouter.js";
 import permitRouter from "./routers/permitRouter.js";
 import trackRouter from "./routers/trackRouter.js";
+import certificateRouter from "./routers/certificateRouter.js";
 
 dotenv.config();
 const app = express();
@@ -35,6 +36,8 @@ app.get("/api/v1/test", (req, res) => {
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/users", authenticateUser, userRouter);
 app.use("/api/v1/permits", authenticateUser, permitRouter);
+// CFEI and Certificate of Annual Inspection
+app.use("/api/v1/certificates", authenticateUser, certificateRouter);
 // Public status tracking for applicants
 app.use("/api/v1/track", trackRouter);
 

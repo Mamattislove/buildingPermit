@@ -17,6 +17,18 @@ const BUTTON_TEXT = {
     release: "Release Permit",
     disapprove: "Disapprove",
     cancel: "Cancel Application",
+    // certificates
+    passInspection: "Inspection Passed",
+    failInspection: "Inspection Failed",
+    requestReinspection: "Request Re-inspection",
+};
+
+// Certificates say "Request" instead of "Application".
+const CERT_BUTTON_TEXT = {
+    ...BUTTON_TEXT,
+    cancel: "Cancel Request",
+    approve: "Approve & Issue Certificate",
+    release: "Release Certificate",
 };
 
 const VARIANT = {
@@ -24,11 +36,16 @@ const VARIANT = {
     disapprove: "danger",
     cancel: "secondary",
     approve: "success",
+    passInspection: "success",
+    failInspection: "danger",
 };
 
-const NEEDS_FORM = ["recordPayment", "release"];
+const NEEDS_FORM = ["recordPayment", "release", "passInspection", "failInspection"];
+const INSPECTION = ["passInspection", "failInspection"];
 
-const WorkflowActions = ({ workflow, permit, user }) => {
+// `permit` is the record (a building permit or a certificate).
+const WorkflowActions = ({ workflow, permit, user, isCertificate = false }) => {
+    const text = isCertificate ? CERT_BUTTON_TEXT : BUTTON_TEXT;
     const [open, setOpen] = useState(null);
     const navigation = useNavigation();
     const isSubmitting = navigation.state === "submitting";
@@ -47,7 +64,7 @@ const WorkflowActions = ({ workflow, permit, user }) => {
                             variant={VARIANT[action.key]}
                             onClick={() => setOpen(open === action.key ? null : action.key)}
                         >
-                            {BUTTON_TEXT[action.key]}
+                            {text[action.key] || action.label}
                         </Button>
                     ) : (
                         <Form method="post" key={action.key} onSubmit={() => setOpen(null)}>
@@ -59,7 +76,7 @@ const WorkflowActions = ({ workflow, permit, user }) => {
                                 variant={VARIANT[action.key]}
                                 disabled={isSubmitting}
                             >
-                                {BUTTON_TEXT[action.key]}
+                                {text[action.key] || action.label}
                             </Button>
                         </Form>
                     ),
@@ -88,13 +105,26 @@ const WorkflowActions = ({ workflow, permit, user }) => {
                             <InputField label="Date paid" name="datePaid" type="date" defaultValue={toDateInput(new Date())} />
                         </>
                     )}
+                    {INSPECTION.includes(current.key) && (
+                        <InputField label="Date inspected" name="dateInspected" type="date" defaultValue={toDateInput(new Date())} required />
+                    )}
+                    {current.key === "passInspection" && (
+                        <label className="block sm:col-span-2">
+                            <span className="mb-1 block text-sm font-medium text-slate-700">Findings / notes (optional)</span>
+                            <textarea
+                                name="remarks"
+                                rows={2}
+                                className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-slate-500 focus:outline-none"
+                            />
+                        </label>
+                    )}
                     {current.key === "release" && (
                         <InputField label="Received by" name="releasedTo" required />
                     )}
                     {current.remarksRequired && (
                         <label className="block sm:col-span-2">
                             <span className="mb-1 block text-sm font-medium text-slate-700">
-                                Remarks / reason
+                                {current.key === "failInspection" ? "Findings to correct" : "Remarks / reason"}
                             </span>
                             <textarea
                                 name="remarks"
