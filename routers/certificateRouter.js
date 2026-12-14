@@ -7,6 +7,7 @@ import {
     updateCertificate,
     deleteCertificate,
     updateCertificateFees,
+    calculateCertificateFees,
     runCertificateAction,
 } from "../controllers/certificateController.js";
 import {
@@ -60,6 +61,13 @@ router.put(
     requireStatus(CERT_STATUS.FOR_ASSESSMENT),
     validateFeesInput,
     updateCertificateFees,
+);
+
+router.post(
+    "/:certificateId/fees/calculate",
+    authorizePermission(R.ADMIN, R.ASSESSOR),
+    requireStatus(CERT_STATUS.FOR_ASSESSMENT),
+    calculateCertificateFees,
 );
 
 // Workflow transitions; role and status checks live in the controller.

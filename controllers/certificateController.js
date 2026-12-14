@@ -4,6 +4,7 @@ import Certificate from "../models/Certificate.js";
 import BuildingPermit from "../models/BuildingPermit.js";
 import { nextNumber } from "../models/Counter.js";
 import { BadRequestError } from "../errors/customErrors.js";
+import { annualFees, cfeiFees, FEE_SCHEDULE } from "../utils/feeSchedule.js";
 import {
     actorOf,
     applyPayment,
@@ -175,6 +176,7 @@ export const CERTIFICATE_OPTIONS = {
     types: CERTIFICATE_TYPES,
     statusLabels: CERT_STATUS_LABELS,
     feePresets: CERT_FEE_PRESETS,
+    feeSchedule: FEE_SCHEDULE,
     workflow: describeWorkflow(ACTIONS),
 };
 
@@ -275,6 +277,14 @@ export const deleteCertificate = async (req, res) => {
     }
     await req.certificate.deleteOne();
     res.status(StatusCodes.OK).json({ msg: "request deleted" });
+};
+
+// Suggested fee lines from the schedule. Saves nothing: the Assessor reviews
+// them, can edit, then saves with PUT /fees.
+export const calculateCertificateFees = (req, res) => {
+    const input = req.body && typeof req.body === "object" ? req.body : {};
+    const result = req.certificate.type === "cfei" ? cfeiFees(input) : annualFees(input);
+    res.status(StatusCodes.OK).json(result);
 };
 
 export const updateCertificateFees = async (req, res) => {

@@ -5,10 +5,11 @@ import Button from "../common/Button";
 import Card from "../wrappers/Card";
 import { formatDate, formatPeso } from "../../../utils/format";
 
-const FeesCard = ({ permit, presets, editable }) => {
+// `initialFees` (optional) pre-fills the form, e.g. from the fee calculator.
+const FeesCard = ({ permit, presets, editable, initialFees, defaultDescription = "Filing Fee" }) => {
     const navigation = useNavigation();
     const [fees, setFees] = useState(
-        permit.fees.length ? permit.fees : [{ description: "Filing Fee", amount: "" }],
+        initialFees || (permit.fees.length ? permit.fees : [{ description: defaultDescription, amount: "" }]),
     );
     const total = fees.reduce((sum, f) => sum + (Number(f.amount) || 0), 0);
 

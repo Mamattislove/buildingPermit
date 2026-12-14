@@ -93,6 +93,10 @@ Under **Inspections & Certificates** in the sidebar. Both certificate types foll
 - Every site visit is kept, so a failed inspection and the later pass both stay on record.
 - A Certificate of Annual Inspection is valid for one year from the date issued.
 - The **Inspector** role records site inspections only; Evaluators keep doing plan review.
+- **Fees** follow the New Schedule of Fees (NBCDO MC No. 03, s. 2016). In *For Assessment* the Assessor gets a calculator:
+  - **CFEI:** 10% of the Total Electrical Fees (Sec. 11.e.i), worked out from Sec. 4 (connected load, transformer/UPS/generator, poles, meters/wiring).
+  - **Annual inspection:** building by occupancy and floor area (Sec. 11.a–c), appendages, plumbing units (11.d), electrical (11.e.ii = Sec. 4), mechanical items (11.f) and electronics items (Sec. 7 via 11.g).
+  - **Use these fees** copies the lines into the assessment form, where they can still be edited before saving. Rates and brackets are in `utils/feeSchedule.js`.
 
 Edit lists (requirements, fee presets, occupancy groups, disciplines) in `utils/constants.js`.
 Certificate types, their number prefixes and fee presets are under `CERTIFICATE_TYPES` and `CERT_FEE_PRESETS` in the same file.

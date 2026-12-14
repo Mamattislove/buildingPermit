@@ -1,7 +1,8 @@
+import { useState } from "react";
 import { Form, Link, redirect, useLoaderData, useOutletContext } from "react-router-dom";
 import { toast } from "react-toastify";
 import { MdEdit, MdPrint } from "react-icons/md";
-import { Card, FeesCard, HistoryCard, InspectionsCard, StatusBadge, WorkflowActions } from "../components";
+import { Card, FeeCalculator, FeesCard, HistoryCard, InspectionsCard, StatusBadge, WorkflowActions } from "../components";
 import customFetch from "../../utils/customFetch";
 import { errorMessage, formatDate, formToObject, hasRole } from "../../utils/format";
 
@@ -54,6 +55,10 @@ const CertificateDetails = () => {
     const { owner, location, building, electrical = {} } = c;
 
     const canEdit = EDITABLE.includes(c.status) && hasRole(user, "receiving");
+    const canAssess = c.status === "for_assessment" && hasRole(user, "assessor");
+    // Lines from the calculator; `applied` re-mounts the fees form with them.
+    const [calculated, setCalculated] = useState(null);
+    const [applied, setApplied] = useState(0);
     const isIssued = ["issued", "released"].includes(c.status);
     const printLink = "inline-flex items-center gap-1 rounded-md border border-slate-300 px-3 py-1.5 hover:bg-slate-50";
 
@@ -163,12 +168,24 @@ const CertificateDetails = () => {
                     </Card>
 
                     <InspectionsCard certificate={c} />
+                    {canAssess && (
+                        <FeeCalculator
+                            certificate={c}
+                            options={options}
+                            onApply={(lines) => {
+                                setCalculated(lines);
+                                setApplied((n) => n + 1);
+                            }}
+                        />
+                    )}
                     {SHOW_FEES.includes(c.status) && (
                         <FeesCard
-                            key={c.updatedAt}
+                            key={`${c.updatedAt}-${applied}`}
                             permit={c}
                             presets={cert.feePresets}
-                            editable={c.status === "for_assessment" && hasRole(user, "assessor")}
+                            editable={canAssess}
+                            initialFees={applied ? calculated : undefined}
+                            defaultDescription={cert.feePresets[c.type === "cfei" ? 0 : 1]}
                         />
                     )}
                 </div>

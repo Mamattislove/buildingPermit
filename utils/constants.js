@@ -210,14 +210,15 @@ export const INSPECTION_RESULT = {
     FAILED: "failed",
 };
 
+// Fee line names for the assessment form, per the New Schedule of Fees
+// (NBCDO MC No. 03, s. 2016). The calculator in utils/feeSchedule.js fills
+// these in with amounts; they can also be typed by hand.
 export const CERT_FEE_PRESETS = [
-    "Inspection Fee",
-    "Electrical Inspection Fee",
-    "Annual Inspection Fee - Architectural",
-    "Annual Inspection Fee - Civil / Structural",
-    "Annual Inspection Fee - Electrical",
-    "Annual Inspection Fee - Mechanical",
-    "Annual Inspection Fee - Sanitary / Plumbing",
-    "Annual Inspection Fee - Electronics",
-    "Certification Fee",
+    "Electrical inspection fee - 10% of Total Electrical Fees (Sec. 11.e.i)",
+    "Building annual inspection (Sec. 11.b)",
+    "Annual plumbing inspection (Sec. 11.d)",
+    "Annual electrical inspection - same as Total Electrical Fees (Sec. 11.e.ii / 4.e)",
+    "Annual mechanical inspection (Sec. 11.f)",
+    "Annual electronics inspection (Sec. 7 / 11.g)",
+    "Other certifications (Sec. 12.h)",
 ];
